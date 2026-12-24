@@ -6,7 +6,24 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router"],
+    "icon": "./assets/images/icon.png",
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F1E6CF",
+          "image": "./assets/images/splash-light.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#191A18",
+            "image": "./assets/images/splash-dark.png"
+          }
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }
