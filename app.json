@@ -11,6 +11,14 @@
       "expo-router",
       "expo-sqlite",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow VASTRAA to choose photos of your clothing.",
+          "cameraPermission": "Allow VASTRAA to photograph your clothing.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F1E6CF",

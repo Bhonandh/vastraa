@@ -12,6 +12,7 @@ export type Theme = {
   onAccent: string;
   bronze: string;
   flatLay: string;
+  photoBackdrop: string;
 };
 
 export const themes: Record<ColorScheme, Theme> = {
@@ -26,6 +27,7 @@ export const themes: Record<ColorScheme, Theme> = {
     onAccent: '#F8F0DD',
     bronze: '#8C6231',
     flatLay: '#E4D3B2',
+    photoBackdrop: '#F8F5EE',
   },
   dark: {
     bg: '#191A18',
@@ -38,6 +40,7 @@ export const themes: Record<ColorScheme, Theme> = {
     onAccent: '#1C1710',
     bronze: '#C79A55',
     flatLay: '#2D322C',
+    photoBackdrop: '#F8F5EE',
   },
 };
 

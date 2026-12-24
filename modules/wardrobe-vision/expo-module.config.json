@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["WardrobeVisionModule"] },
+  "android": { "modules": ["expo.modules.wardrobevision.WardrobeVisionModule"] }
+}

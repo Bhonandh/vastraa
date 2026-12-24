@@ -32,6 +32,9 @@ export default function ProfileScreen() {
       <SettingsHeading>More</SettingsHeading>
       <View style={styles.row}>
         <SettingsButton label="Size guide" onPress={() => router.push('/size-guide')} />
+        <SettingsButton label="Wardrobe insights" onPress={() => router.push('/analytics')} />
+        <SettingsButton label="Outfits & history" onPress={() => router.push('/outfits')} />
+        <SettingsButton label="Fashion tips" onPress={() => router.push('/tips')} />
         <SettingsButton label="Replay opening" onPress={replayOpening} />
       </View>
       <Text style={[styles.caption, { color: theme.mute }]}>Saved only on this device. Account and privacy settings come with sign-in.</Text>

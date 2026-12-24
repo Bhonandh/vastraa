@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useState } from 'react';
-import { View, useColorScheme } from 'react-native';
+import { Pressable, Text, View, useColorScheme } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import {
@@ -18,6 +18,7 @@ import {
 import { Opening } from '@/components/opening';
 import { OccasionTransitionProvider } from '@/components/occasion-transition';
 import { ProfileProvider, useAppTheme, useProfile } from '@/profile/profile';
+import { WardrobeProvider, useWardrobe } from '@/wardrobe/store';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -45,11 +46,12 @@ export default function RootLayout() {
     return null;
   }
 
-  return <ProfileProvider><AppShell /></ProfileProvider>;
+  return <ProfileProvider><WardrobeProvider><AppShell /></WardrobeProvider></ProfileProvider>;
 }
 
 function AppShell() {
   const { profile, openingKey } = useProfile();
+  const { loading, error, retry } = useWardrobe();
   const theme = useAppTheme();
   const systemScheme = useColorScheme();
   const scheme = profile.theme === 'system' ? systemScheme : profile.theme;
@@ -58,6 +60,19 @@ function AppShell() {
   useEffect(() => {
     if (openingKey > 0) setShowOpening(true);
   }, [openingKey]);
+
+  if (loading || error) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: theme.bg }}>
+        <Text accessibilityRole={error ? 'alert' : 'text'} style={{ color: theme.ink, textAlign: 'center' }}>
+          {error ? 'Your wardrobe could not be loaded. Your saved data has not been replaced.' : 'Loading your wardrobe…'}
+        </Text>
+        {error && <Pressable accessibilityRole="button" onPress={retry} style={{ padding: 12 }}>
+          <Text style={{ color: theme.accent }}>Try again</Text>
+        </Pressable>}
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1 }}>
