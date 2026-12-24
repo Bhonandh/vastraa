@@ -39,6 +39,6 @@ export async function analyzeClothingAsync(uri: string): Promise<ClothingAnalysi
     };
   } catch (error) {
     console.error('On-device photo analysis failed:', error);
-    return unavailable('Photo analysis failed or is unavailable on this device.');
+    return unavailable(`Photo analysis failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

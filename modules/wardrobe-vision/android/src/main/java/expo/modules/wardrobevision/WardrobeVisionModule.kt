@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
@@ -24,7 +26,11 @@ class WardrobeVisionModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("WardrobeVision")
     AsyncFunction("analyzeAsync") { uri: String ->
-      analyze(uri)
+      try {
+        analyze(uri)
+      } catch (t: Throwable) {
+        result(null, null, emptyList(), emptyList(), listOf("Analysis crashed: ${t.javaClass.simpleName}: ${t.message}"))
+      }
     }
   }
 
@@ -58,7 +64,11 @@ class WardrobeVisionModule : Module() {
         ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.setRotate(-90f); matrix.postScale(-1f, 1f) }
         ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(-90f)
       }
-      if (matrix.isIdentity) decoded else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, false)
+      val upright = if (matrix.isIdentity) decoded else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, false)
+      // Large photos can run a phone out of memory.
+      val scale = 1600f / maxOf(upright.width, upright.height)
+      if (scale >= 1f) upright
+      else Bitmap.createScaledBitmap(upright, (upright.width * scale).toInt(), (upright.height * scale).toInt(), true)
     } catch (_: Exception) {
       return result(null, null, labels, text, listOf("Unable to read the local image; use an accessible file:// or content:// URI."))
     }
@@ -68,6 +78,19 @@ class WardrobeVisionModule : Module() {
       val options = SubjectSegmenterOptions.Builder().enableForegroundConfidenceMask().build()
       val segmenter = SubjectSegmentation.getClient(options)
       try {
+        // Ask Google Play services for the model; sideloaded apps do not get it automatically.
+        val installer = ModuleInstall.getClient(context)
+        fun modelReady() = Tasks.await(installer.areModulesAvailable(segmenter), 15, TimeUnit.SECONDS).areModulesAvailable()
+        if (!modelReady()) {
+          val request = ModuleInstallRequest.newBuilder().addApi(segmenter).build()
+          Tasks.await(installer.installModules(request), 30, TimeUnit.SECONDS)
+          var waited = 0
+          while (!modelReady()) {
+            check(waited < 60) { "The model is still downloading. Stay online and try again shortly." }
+            Thread.sleep(2000)
+            waited += 2
+          }
+        }
         val mask = Tasks.await(segmenter.process(image), 45, TimeUnit.SECONDS).foregroundConfidenceMask
           ?: error("No foreground mask")
         val size = bitmap.width * bitmap.height
@@ -112,8 +135,8 @@ class WardrobeVisionModule : Module() {
       } finally {
         segmenter.close()
       }
-    } catch (_: Exception) {
-      warnings.add("Subject segmentation is unavailable or failed. Google Play services may need to download its model; connect to the internet and retry. Foreground color is unavailable.")
+    } catch (e: Exception) {
+      warnings.add("Background removal failed: ${e.message ?: e.javaClass.simpleName}")
     }
 
     try {
