@@ -1,0 +1,188 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>VASTRAA wardrobe prototype</title>
+<meta name="claude:search" content="Clickable phone-app prototype of VASTRAA, a personal wardrobe and fashion assistant. Play the opening animation, browse six occasions with flat-lay sample outfits, search a sample closet, and set profile, sizes and light or dark theme.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one phone-width app column; a stitched thread is the signature motif */
+:root{--ground:#E9DCC3;--bg:#F1E6CF;--bg2:#E8D8BB;--card:#F8F0DD;--ink:#2E241B;--mute:#6B5C49;--line:#D3BF9C;--accent:#6E1F31;--on:#F8F0DD;--olive:#5E6240;--bronze:#8C6231;--lay:#E4D3B2;
+--display:"Bodoni Moda",Didot,"Times New Roman",serif;--body:"Jost",Futura,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0F0F0E;--bg:#191A18;--bg2:#17231C;--card:#232522;--ink:#EDE3CE;--mute:#B3A893;--line:#3B3D36;--accent:#C79A55;--on:#1C1710;--olive:#2F5540;--bronze:#C79A55;--lay:#2D322C;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#0F0F0E;--bg:#191A18;--bg2:#17231C;--card:#232522;--ink:#EDE3CE;--mute:#B3A893;--line:#3B3D36;--accent:#C79A55;--on:#1C1710;--olive:#2F5540;--bronze:#C79A55;--lay:#2D322C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ground);color:var(--ink);font:15px/1.5 var(--body);display:flex;justify-content:center}
+.app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden;background:linear-gradient(170deg,var(--bg),var(--bg2));display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:28px}h2{font-size:21px;margin:22px 0 10px}h3{font-size:17px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.btn{background:var(--accent);color:var(--on);padding:11px 18px;border-radius:3px;font-weight:500}
+.ghost{border:1px solid var(--line);padding:8px 14px;border-radius:3px;background:var(--card)}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 13px;background:var(--card);font-size:13px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-family:var(--display);letter-spacing:.18em;font-size:17px}
+input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+label{display:block;font-size:12px;color:var(--mute);min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden;text-align:left;min-width:0;transition:transform .2s}
+button.tile:hover{transform:translateY(-3px)}
+.tile .art{background:var(--lay);display:block;aspect-ratio:1/1;width:100%}
+.tile div{padding:9px 11px}.tile small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+svg{display:block}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px dashed var(--bronze);padding-block:8px}
+nav button{font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button[aria-current="page"]{color:var(--accent);font-weight:600}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav .plus{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;margin:-22px 0 -3px;border:3px solid var(--card)}
+.view{animation:rise .35s ease}
+@keyframes rise{from{transform:translateY(10px);opacity:.4}}
+#intro{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 35%,var(--card),var(--bg2));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .5s}
+#intro .phrase{letter-spacing:.34em;font-size:12px;color:var(--bronze);animation:fade .8s both}
+#intro svg{width:150px;margin:20px 0}
+#intro .thread{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sew 1.5s .2s ease forwards}
+#intro .name{font-family:var(--display);font-size:38px;letter-spacing:.14em;animation:track .9s .9s both}
+#intro .sub{font-size:11px;letter-spacing:.3em;color:var(--mute);animation:fade .7s 1.6s both}
+#welcome h1{font-style:italic;font-weight:400;font-size:32px;overflow-wrap:anywhere}
+#skip{position:absolute;bottom:22px;font-size:12px;color:var(--mute);text-decoration:underline}
+@keyframes sew{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes track{from{opacity:0;letter-spacing:.42em}}
+.sheet{position:absolute;inset:0;z-index:4;background:linear-gradient(170deg,var(--bg),var(--bg2));overflow-y:auto;padding:18px 16px 28px;animation:rise .35s ease}
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px}
+.look{flex:0 0 100%;min-width:0;scroll-snap-align:center}
+.look svg{width:100%;background:var(--lay);border:1px solid var(--line);border-radius:4px}
+.note{border:1px dashed var(--bronze);border-radius:4px;padding:10px 12px;font-size:13px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}#intro .thread{stroke-dashoffset:0}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="shirt" viewBox="0 0 100 100"><path d="M36 10 50 18 64 10 82 19 95 56 82 61 74 40V92H26V40L18 61 5 56 18 19Z"/><path d="M36 10 50 18 64 10 57 28 50 18 43 28ZM50 18V92" fill="none" stroke="#0004" stroke-width="1.2"/><g fill="#0006"><circle cx="54" cy="38" r="1.3"/><circle cx="54" cy="52" r="1.3"/><circle cx="54" cy="66" r="1.3"/><circle cx="54" cy="80" r="1.3"/></g></symbol>
+<symbol id="tee" viewBox="0 0 100 100"><path d="M36 12Q50 26 64 12L94 28 85 46 73 41V90H27V41L15 46 6 28Z"/><path d="M36 12Q50 26 64 12" fill="none" stroke="#0005" stroke-width="3"/></symbol>
+<symbol id="pants" viewBox="0 0 100 100"><path d="M28 6H72L79 95H58L50 36 42 95H21Z"/><path d="M28 14H72M50 14V36M35 14Q35 26 29 28M65 14Q65 26 71 28" fill="none" stroke="#0005" stroke-width="1.2"/></symbol>
+<symbol id="shorts" viewBox="0 0 100 100"><path d="M24 18H76L85 76H56L50 50 44 76H15Z"/><path d="M24 27H76M50 27V50" fill="none" stroke="#0005" stroke-width="1.4"/></symbol>
+<symbol id="jacket" viewBox="0 0 100 100"><path d="M37 8H63L83 18 96 80 82 83 74 45V93H26V45L18 83 4 80 17 18Z"/><path d="M37 8 50 56 63 8M50 56V93M31 70H42M58 70H69" fill="none" stroke="#0006" stroke-width="1.6"/><circle cx="50" cy="66" r="2" fill="#0008"/></symbol>
+<symbol id="shoes" viewBox="0 0 100 100"><path d="M17 14Q30 4 41 16Q47 40 42 58L44 84Q34 96 20 90Q14 78 17 62Q8 38 17 14ZM83 14Q70 4 59 16Q53 40 58 58L56 84Q66 96 80 90Q86 78 83 62Q92 38 83 14Z"/><g fill="#0005"><ellipse cx="30" cy="68" rx="8" ry="15"/><ellipse cx="70" cy="68" rx="8" ry="15"/></g><path d="M23 28 37 32M23 36 37 40M77 28 63 32M77 36 63 40" stroke="#fff9" stroke-width="2"/></symbol>
+<symbol id="watch" viewBox="0 0 100 100"><path d="M40 6H60L62 94H38Z"/><circle cx="50" cy="50" r="23" stroke="#C9A468" stroke-width="5"/><path d="M50 37V50L60 56" fill="none" stroke="#E9D3A5" stroke-width="3"/></symbol>
+<symbol id="belt" viewBox="0 0 100 100"><path d="M50 12A38 38 0 1 0 88 50H75A25 25 0 1 1 50 25Z"/><rect x="71" y="40" width="21" height="17" rx="2" fill="none" stroke="#C9A468" stroke-width="4"/></symbol>
+<symbol id="shades" viewBox="0 0 100 100"><path d="M7 40H45Q45 68 27 68Q9 68 7 40ZM55 40H93Q91 68 73 68Q55 68 55 40Z"/><path d="M45 44Q50 38 55 44M7 40 3 34M93 40 97 34" fill="none" stroke="#C9A468" stroke-width="3"/></symbol>
+<symbol id="tie" viewBox="0 0 100 100"><path d="M42 6H58L54 18 64 78 50 95 36 78 46 18Z"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <main id="main"></main>
+  <nav id="nav" aria-label="Main"></nav>
+  <div id="sheet" class="sheet" hidden></div>
+  <div id="intro" hidden></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const load=()=>{try{return JSON.parse(localStorage.getItem('vaastraa'))||{}}catch(e){return{}}};
+const state=Object.assign({name:'aanya',theme:'system',sizes:{},fit:'Regular',styles:[],colors:[],brands:''},load());
+const save=()=>{try{localStorage.setItem('vaastraa',JSON.stringify(state))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hostTheme=document.documentElement.getAttribute('data-theme');
+function theme(){const r=document.documentElement,t=state.theme==='system'?hostTheme:state.theme;t?r.setAttribute('data-theme',t):r.removeAttribute('data-theme')}
+
+/* sample closet: id:[shape,colour,name,category] */
+const C={ws:['shirt','#F7F3EA','White Oxford shirt','Shirts'],bs:['shirt','#8FA9C4','Blue linen shirt','Shirts'],
+wt:['tee','#F4F1E8','White plain T-shirt','T-shirts'],ot:['tee','#6B6E48','Olive polo T-shirt','T-shirts'],bt:['tee','#262628','Black T-shirt','T-shirts'],
+jn:['pants','#3D5675','Blue jeans','Pants'],ch:['pants','#B89C6E','Beige chinos','Pants'],tr:['pants','#3A3B40','Charcoal trousers','Pants'],
+s1:['shorts','#4A6C96','Blue shorts','Shorts'],s2:['shorts','#F1EDE3','White shorts','Shorts'],s3:['shorts','#C8B08A','Beige shorts','Shorts'],
+jk:['jacket','#25324A','Navy jacket','Accessories'],br:['jacket','#6E1F31','Burgundy jacket','Accessories'],
+sn:['shoes','#EFEBE1','White sneakers','Shoes'],lf:['shoes','#7A4A28','Brown loafers','Shoes'],fs:['shoes','#211C19','Black formal shoes','Shoes'],
+wa:['watch','#5A3A24','Analog watch','Watches'],bl:['belt','#4A2E1D','Brown belt','Accessories'],sg:['shades','#2B2A28','Sunglasses','Accessories'],ti:['tie','#6E1F31','Burgundy tie','Accessories']};
+const OCC={casual:['Casual','Everyday, relaxed',[['wt','jn','sn','wa'],['ot','ch','sn','sg'],['bs','s3','lf','wa']]],
+business:['Business Casual','Smart office days',[['bs','ch','lf','bl'],['ws','tr','lf','wa'],['ot','ch','lf','jk']]],
+formal:['Formal','Meetings and occasions',[['ws','tr','fs','jk','ti','wa'],['bs','tr','fs','jk','bl'],['ws','tr','fs','br','wa']]],
+night:['Night Out','Evening plans',[['bt','jn','lf','br'],['bt','tr','fs','wa'],['ws','jn','lf','jk']]],
+shopping:['Shopping','Gaps in your closet',[]],
+random:['Random Day','Surprise me',[]]};
+
+const art=(id,x,y,s,rot=0)=>`<use href="#${C[id][0]}" x="${x}" y="${y}" width="${s}" height="${s}" fill="${C[id][1]}" stroke="#0003" stroke-width=".8" transform="rotate(${rot} ${x+s/2} ${y+s/2})"/>`;
+const one=id=>`<svg class="art" viewBox="-10 -10 120 120" aria-hidden="true">${art(id,0,0,100)}</svg>`;
+function lay(ids){const has=ids.some(i=>C[i][0]==='jacket');
+ const S=has?{jacket:[0,4,108,-3],top:[86,0,92,2],pants:[160,22,116,2],shoes:[10,140,96,0]}:{top:[4,6,126,-3],pants:[128,22,128,2],shoes:[12,142,96,0]};
+ const small=[[114,152,60,6],[186,158,60,-8],[150,200,46,4]];let n=0;
+ return `<svg viewBox="0 0 260 248" role="img" aria-label="${ids.map(i=>C[i][2]).join(', ')}">${ids.map(i=>{const k=C[i][0],slot=['shirt','tee'].includes(k)?'top':k==='shorts'?'pants':k;return art(i,...(S[slot]||small[n++]))}).join('')}</svg>`}
+
+const I={home:'<path d="M3 11 12 4l9 7M6 10v10h12V10"/>',ward:'<path d="M5 3h14v17H5zM12 3v17M9 11v2M15 11v2M7 20v2M17 20v2"/>',add:'<path d="M12 5v14M5 12h14"/>',laundry:'<path d="M5 3h14v18H5zM8 6h2"/><circle cx="12" cy="14" r="4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'};
+let tab='home',query='',cat='All';
+function nav(){$('#nav').innerHTML=[['home','Home'],['ward','Wardrobe'],['add','Add'],['laundry','Laundry'],['profile','Profile']].map(([k,l])=>`<button data-go="${k}" ${tab===k?'aria-current="page"':''}>${k==='add'?`<span class="plus"><svg viewBox="0 0 24 24">${I[k]}</svg></span>`:`<svg viewBox="0 0 24 24">${I[k]}</svg>`}${l}</button>`).join('')}
+
+const item=id=>`<div class="tile">${one(id)}<div>${C[id][2]}<small>${C[id][3]} · sample</small></div></div>`;
+function results(){const words=query.toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,''):w);
+ const ids=Object.keys(C).filter(i=>(cat==='All'||C[i][3]===cat)&&words.every(w=>(C[i][2]+' '+C[i][3]).toLowerCase().includes(w)));
+ return ids.length?`<div class="grid">${ids.map(item).join('')}</div>`:'<p class="mute">Nothing in the sample closet matches. Try "blue" or "shoes".</p>'}
+
+const V={
+home:()=>`<div class="head"><span class="brand">VASTRAA</span><span class="row"><button class="chip" data-go="sizes">Size guide</button><button class="chip" data-go="profile">@${esc(state.name)}</button></span></div>
+<h2>What are you dressing for?</h2><input id="q" type="search" placeholder="Search your closet" aria-label="Search your closet" value="${esc(query)}">
+<div id="found" style="margin-top:14px"></div>
+<div class="grid" id="occ" style="margin-top:14px">${Object.entries(OCC).map(([k,o])=>`<button class="tile" data-occ="${k}"><svg class="art" viewBox="0 0 120 120" aria-hidden="true">${{casual:art('wt',8,14,76,-7)+art('jn',52,42,70,6),business:art('bs',8,10,80,-4)+art('lf',58,58,56,8),formal:art('jk',14,10,90)+art('ti',34,8,52),night:art('br',8,14,82,-6)+art('wa',66,54,54,12),shopping:art('s1',4,4,56,-6)+art('s2',60,8,56,5)+art('s3',6,62,56,4)+'<rect x="68" y="68" width="42" height="42" rx="4" fill="none" stroke="currentColor" stroke-dasharray="4 4"/><path d="M89 80v18M80 89h18" stroke="currentColor"/>',random:art('ot',8,8,62,-14)+art('ch',56,30,64,12)+art('sn',18,66,52,-8)}[k]}</svg><div><h3>${o[0]}</h3><small>${o[1]}</small></div></button>`).join('')}</div>`,
+ward:()=>`<h1>My wardrobe</h1><p class="mute">${Object.keys(C).length} sample pieces. Your own photos replace these.</p>
+<div class="row" style="margin:12px 0">${['All',...new Set(Object.values(C).map(c=>c[3]))].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>${results()}`,
+add:()=>`<h1>Add clothing</h1><p>Photograph a piece laid flat, check the details, save it to your closet.</p>
+<div class="tile" style="margin-top:14px">${one('wt')}<div>Photo upload arrives in Phase 2<small>Automatic recognition and background removal follow in Phase 6.</small></div></div>`,
+laundry:()=>`<h1>Laundry</h1><p>Nothing waiting to be washed.</p><p class="mute">From Phase 4, pieces you send here stay out of outfit suggestions until you return them to the closet.</p>`,
+profile:()=>`<h1>Profile</h1><h2>You</h2><label>Username<input id="name" data-f="name" value="${esc(state.name)}" maxlength="24"></label>
+<h2>Theme</h2><div class="row">${['system','light','dark'].map(t=>`<button class="chip" data-theme-set="${t}" aria-pressed="${state.theme===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+<h2>Preferred styles</h2>${chips('styles',['Minimal','Classic','Streetwear','Smart','Sporty'])}
+<h2>Preferred colours</h2>${chips('colors',['Black','White','Navy','Beige','Olive','Burgundy'])}
+<h2>Favourite brands</h2><input id="brands" data-f="brands" aria-label="Favourite brands" placeholder="Separate with commas" value="${esc(state.brands)}">
+<h2>More</h2><div class="row"><button class="ghost" data-go="sizes">Size guide</button><button class="ghost" id="replay">Replay opening</button></div>
+<p class="mute">Saved only in this browser. Account and privacy settings come with sign-in.</p>`,
+sizes:()=>`<button class="ghost" data-go="profile">Back</button><h1 style="margin-top:14px">Size guide</h1><p class="mute">Body measurements in centimetres. Sizing differs between brands, so treat advice as a guide.</p>
+<div class="grid" style="margin-top:12px">${['Chest','Waist','Inseam','Shoulder','Sleeve length','Neck','Hip','Thigh','Foot length'].map(m=>`<label>${m}<input id="m-${m.replace(' ','-')}" data-size="${m}" type="number" min="0" inputmode="decimal" value="${esc(state.sizes[m]||'')}"></label>`).join('')}
+<label>Preferred fit<select id="fit" data-f="fit">${['Slim','Regular','Relaxed','Oversized'].map(f=>`<option ${f===state.fit?'selected':''}>${f}</option>`).join('')}</select></label></div>`};
+function chips(key,list){return `<div class="row">${list.map(v=>`<button class="chip" data-pick="${key}" data-v="${v}" aria-pressed="${state[key].includes(v)}">${v}</button>`).join('')}</div>`}
+
+function render(keep){const m=$('#main'),top=m.scrollTop;m.innerHTML=`<div class="${keep?'':'view'}">${V[tab]()}</div>`;m.scrollTop=keep?top:0;nav();if(tab==='home')search()}
+function search(){const f=$('#found');if(!f)return;f.innerHTML=query?results():'';$('#occ').hidden=!!query}
+
+function open(k){const sh=$('#sheet');let body;
+ if(k==='shopping'){const q=encodeURIComponent('men black shorts');
+  body=`<p>Your sample closet has blue, white and beige shorts, but no black pair.</p>
+  <svg viewBox="0 0 120 120" style="width:55%;margin:14px auto" aria-label="Black shorts, suggested">${'<use href="#shorts" x="10" y="10" width="100" height="100" fill="#222224" stroke="#C9A468" stroke-dasharray="3 3"/>'}</svg>
+  <p>Search for similar pieces:</p><div class="row">${[['Amazon','https://www.amazon.in/s?k='+q],['Myntra','https://www.myntra.com/men-black-shorts'],['AJIO','https://www.ajio.com/search/?text='+q]].map(([n,u])=>`<a class="ghost" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div><p class="mute">These open store searches. They are not verified matches.</p>`}
+ else{let looks=k==='random'?Object.values(OCC).flatMap(o=>o[2]).sort(()=>Math.random()-.5).slice(0,3):OCC[k][2];
+  body=`<div class="deck" id="deck">${looks.map((l,n)=>`<div class="look">${lay(l)}<p><b>Look ${n+1} of ${looks.length}</b></p><p class="mute">${l.map(i=>C[i][2]).join(' · ')}</p></div>`).join('')}</div>
+  <div class="head"><button class="ghost" data-step="-1">Previous</button><button class="ghost" data-step="1">Next</button></div>
+  <div class="note">Sample outfits drawn for this prototype. Matching, swapping pieces and "Wear This Outfit" arrive in Phase 3 with your own clothes.</div>`}
+ sh.innerHTML=`<button class="ghost" id="close">Back</button><h1 style="margin-top:14px">${OCC[k][0]}</h1>${body}`;sh.hidden=false;sh.scrollTop=0;$('#close').focus()}
+
+let timers=[];
+function end(){timers.forEach(clearTimeout);const i=$('#intro');i.style.opacity=0;timers=[setTimeout(()=>i.hidden=true,500)];try{sessionStorage.setItem('seen','1')}catch(e){}}
+function intro(){timers.forEach(clearTimeout);const i=$('#intro');i.hidden=false;i.style.opacity=1;
+ const skip='<button id="skip">Skip</button>';
+ i.innerHTML=`<div class="phrase">THE ART OF DRESSING</div><svg viewBox="0 0 120 110" aria-label="VASTRAA logo"><path class="thread" pathLength="1" d="M8 30C18 6 30 14 36 30L60 92 84 30C90 14 102 6 112 30M38 56Q60 40 82 56"/></svg><div class="name">VASTRAA</div><div class="sub">EVERY THREAD CONNECTS.</div>${skip}`;
+ timers=[setTimeout(()=>{i.innerHTML=`<div id="welcome" class="view"><h1>Welcome back, @${esc(state.name)}!</h1><p>Let's find your style today.</p></div>${skip}`},3000),setTimeout(end,4800)]}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go){tab=d.go;query='';$('#sheet').hidden=true;render()}
+ else if(d.occ)open(d.occ);
+ else if(b.id==='close')$('#sheet').hidden=true;
+ else if(d.step){const k=$('#deck');k.scrollBy({left:d.step*(k.clientWidth+12),behavior:'smooth'})}
+ else if(d.cat){cat=d.cat;render(true)}
+ else if(d.themeSet){state.theme=d.themeSet;save();theme();render(true)}
+ else if(d.pick){const a=state[d.pick],n=a.indexOf(d.v);n<0?a.push(d.v):a.splice(n,1);save();render(true)}
+ else if(b.id==='replay')intro();
+ else if(b.id==='skip')end()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){query=t.value;cat='All';search()}
+ else if(t.dataset.size){state.sizes[t.dataset.size]=t.value;save()}
+ else if(t.dataset.f){state[t.dataset.f]=t.value;save()}});
+theme();render();
+let seen;try{seen=sessionStorage.getItem('seen')}catch(e){}
+if(!seen)intro();
+</script>
