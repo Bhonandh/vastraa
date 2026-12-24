@@ -48,6 +48,7 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
   const [analyzing, setAnalyzing] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
+  const draftBaseline = useRef<ClothingItem | null>(null);
   const request = useRef(0);
   const touched = useRef(new Set<DetailKey>());
   const lastPrefill = useRef(wishlistName);
@@ -116,7 +117,9 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
       itemRef.current = next;
       setItem(next);
       if (!initial) {
-        await saveItem(saveable(next));
+        const draft = saveable(next);
+        await saveItem(draft, draftBaseline.current ?? undefined);
+        draftBaseline.current = draft;
         if (request.current !== token) return;
         setDraftSaved(true);
       }
@@ -136,8 +139,9 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
     setSaving(true);
     setError('');
     try {
-      await saveItem(saveable(current));
+      await saveItem(saveable(current), draftBaseline.current ?? undefined);
       if (!initial) {
+        draftBaseline.current = null;
         const next = blankItem();
         itemRef.current = next;
         setItem(next);

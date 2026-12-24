@@ -23,7 +23,7 @@ function itemScore(item: ClothingItem, occasion: string, preferences: Preference
   if (preferences.colors.some((value) => item.primaryColor.toLowerCase() === value.toLowerCase())) score += 2;
   if (occasion === 'formal') score += /formal|smart|classic/.test(text) ? 4 : /sport|graphic/.test(text) ? -3 : 0;
   if (occasion === 'business') score += /formal|smart|classic|office/.test(text) ? 3 : /sport|graphic/.test(text) ? -2 : 0;
-  if (occasion === 'casual' || occasion === 'random') score += /casual|relaxed|sport/.test(text) ? 2 : 0;
+  if (occasion === 'casual') score += /casual|relaxed|sport/.test(text) ? 2 : 0;
   if (occasion === 'night') score += /evening|night|formal/.test(text) ? 2 : 0;
   score -= wearCount;
   return score;
@@ -47,6 +47,7 @@ export function generateOutfits(
   preferences: Preferences,
   wears: WearRecord[],
   limit = 12,
+  random = Math.random,
 ): ClothingItem[][] {
   const available = items.filter((item) => item.status === 'closet');
   const wearCounts = new Map<string, number>();
@@ -78,11 +79,22 @@ export function generateOutfits(
       }
     }
   }
-  return combinations.sort((a, b) => b.score - a.score).slice(0, Math.max(0, limit)).map((entry) => entry.items);
+  combinations.sort((a, b) => b.score - a.score);
+  const count = Math.max(0, limit);
+  const pool = combinations.slice(0, occasion === 'random' ? count * 3 : count);
+  if (occasion === 'random') {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
+  return pool.slice(0, count).map((entry) => entry.items);
 }
 
 export function replacementsFor(item: ClothingItem, items: ClothingItem[], current: ClothingItem[]): ClothingItem[] {
   const slot = slotFor(item);
-  return items.filter((candidate) => candidate.status === 'closet' && slot !== null && slotFor(candidate) === slot &&
+  const currentIndex = items.findIndex((candidate) => candidate.id === item.id);
+  const ordered = [...items.slice(currentIndex + 1), ...items.slice(0, currentIndex + 1)];
+  return ordered.filter((candidate) => candidate.status === 'closet' && slot !== null && slotFor(candidate) === slot &&
     candidate.id !== item.id && !current.some((existing) => existing.id === candidate.id));
 }

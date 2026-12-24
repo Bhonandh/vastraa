@@ -2,6 +2,7 @@ import * as SQLite from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { migrateWardrobe } from './migrations';
+import { mergeDraft } from './merge-draft';
 
 export type ClothingItem = {
   id: string; imageUri: string; name: string; brand: string; category: string; subcategory: string;
@@ -18,7 +19,7 @@ type WardrobeState = { items: ClothingItem[]; outfits: Outfit[]; wears: WearReco
 type WardrobeContextValue = WardrobeState & {
   loading: boolean; error: string | null;
   retry: () => void;
-  saveItem: (item: ClothingItem) => Promise<void>;
+  saveItem: (item: ClothingItem, baseline?: ClothingItem) => Promise<void>;
   setStatus: (id: string, status: ClothingItem['status']) => Promise<void>;
   saveOutfit: (outfit: Outfit) => Promise<void>;
   wearOutfit: (outfit: Outfit, laundryItemIds: string[]) => Promise<void>;
@@ -89,7 +90,12 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
     return task;
   }, [getDb]);
 
-  const saveItem = useCallback((item: ClothingItem) => write(async (db) => {
+  const saveItem = useCallback((item: ClothingItem, baseline?: ClothingItem) => write(async (db) => {
+    if (baseline) {
+      const saved = await db.getFirstAsync<Omit<ClothingItem, 'needsReview'> & { needsReview: number }>('SELECT * FROM clothing WHERE id = ?', item.id);
+      if (!saved) throw new Error('This draft no longer exists in My Wardrobe.');
+      item = mergeDraft(item, baseline, { ...saved, needsReview: !!saved.needsReview });
+    }
     if (!item.id || !item.imageUri || !item.name.trim() || !item.category.trim()) throw new Error('Photo, name and category are required.');
     const old = await db.getFirstAsync<Pick<ClothingItem, 'status' | 'laundryAt'>>('SELECT status, laundryAt FROM clothing WHERE id = ?', item.id);
     const laundryAt = item.status === 'laundry' ? (old?.status === 'laundry' ? old.laundryAt : new Date().toISOString()) : null;

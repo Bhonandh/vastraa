@@ -11,6 +11,8 @@ Photo analysis uses custom native code and requires an installed development bui
 
 Expo Go and web can still be used to explore the app and enter clothing manually, but they cannot run the native photo analysis. For Expo Go, start `npx expo start --go` and scan its QR code.
 
+For EAS builds, run `npx eas-cli build --platform android --profile preview` (or `--platform ios`). Use `--profile production` for a production build. Confirm that `com.bhonandh.vastraa` is available for your Apple and Google accounts before publishing.
+
 Edit screens in `src/app`. Theme tokens and the light, dark, and system preference types are in `src/theme`.
 
 ## Test the app

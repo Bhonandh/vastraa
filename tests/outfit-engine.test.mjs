@@ -44,6 +44,28 @@ test('replacements exclude laundry, archived and already selected items', () => 
   assert.deepEqual(replacementsFor(top, [top, other, laundry, archived], [top]), [other]);
 });
 
+test('replacement cycles through every available alternative', () => {
+  const tops = ['a', 'b', 'c'].map((id) => item(id, 'Shirts'));
+  let current = tops[0];
+  const visited = [];
+  for (let i = 0; i < 3; i++) {
+    current = replacementsFor(current, tops, [current])[0];
+    visited.push(current.id);
+  }
+  assert.deepEqual(visited, ['b', 'c', 'a']);
+});
+
+test('Random Day varies its suggestions while excluding unavailable items', () => {
+  const items = [
+    item('a', 'Shirts'), item('b', 'Shirts'), item('c', 'Shirts'),
+    item('pants', 'Pants'), item('wash', 'Shirts', { status: 'laundry' }),
+  ];
+  const first = generateOutfits(items, 'random', preferences, [], 2, () => 0);
+  const second = generateOutfits(items, 'random', preferences, [], 2, () => 0.99);
+  assert.notDeepEqual(first.map((look) => look[0].id), second.map((look) => look[0].id));
+  assert.ok([...first, ...second].flat().every((piece) => piece.status === 'closet'));
+});
+
 test('laundry pieces in every slot never occur in any recommendation', () => {
   const items = [
     item('top', 'Shirts'), item('bottom', 'Pants'), item('shoes', 'Shoes'),

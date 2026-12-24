@@ -7,6 +7,12 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/images/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.bhonandh.vastraa"
+    },
+    "android": {
+      "package": "com.bhonandh.vastraa"
+    },
     "plugins": [
       "expo-router",
       "expo-sqlite",
