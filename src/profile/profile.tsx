@@ -22,7 +22,7 @@ export type Profile = {
   fit: Fit;
 };
 
-const defaultProfile: Profile = { name: 'aanya', theme: 'system', styles: [], colors: [], brands: '', sizes: {}, fit: 'Regular' };
+const defaultProfile: Profile = { name: 'Suppi', theme: 'system', styles: [], colors: [], brands: '', sizes: {}, fit: 'Regular' };
 const storageKey = 'vastraa.profile.v1';
 
 function parseProfile(value: string): Profile {

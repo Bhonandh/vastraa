@@ -88,7 +88,7 @@ nav .plus{width:46px;height:46px;border-radius:50%;background:var(--accent);colo
 <script>
 const $=s=>document.querySelector(s);
 const load=()=>{try{return JSON.parse(localStorage.getItem('vaastraa'))||{}}catch(e){return{}}};
-const state=Object.assign({name:'aanya',theme:'system',sizes:{},fit:'Regular',styles:[],colors:[],brands:''},load());
+const state=Object.assign({name:'Suppi',theme:'system',sizes:{},fit:'Regular',styles:[],colors:[],brands:''},load());
 const save=()=>{try{localStorage.setItem('vaastraa',JSON.stringify(state))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hostTheme=document.documentElement.getAttribute('data-theme');
