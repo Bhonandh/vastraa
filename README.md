@@ -31,19 +31,29 @@ Profile lets you change your username, theme, styles, colours, and brands; Size 
 
 The native icon and splash assets are configured for installed builds; Expo Go does not fully reproduce a standalone app's splash screen. Run `npx tsc --noEmit` and `node --test tests/*.test.mjs modules/wardrobe-vision/matching.test.cjs` on Node.js 22.18 or newer.
 
-For web hosting, SQLite requires `Cross-Origin-Embedder-Policy: credentialless` and `Cross-Origin-Opener-Policy: same-origin` response headers. Metro is configured to add them, but the current Expo development server's `/` HTML response was observed without them; verify the document response rather than assuming it is cross-origin isolated.
-
 ## Marketing website and web deployment
 
 The independent, static marketing site is in `website/`. It does not import Expo or change the mobile application. Its HTML contains the landing page sections and FAQ; `styles.css` provides reusable layout, button, typography and color tokens, and `site.js` configures the app link. The app screenshots show the actual web app with a fresh, empty wardrobe. Fonts and the icon are copies of existing app assets, with their font licenses alongside them. The site uses relative asset paths and needs no build or additional dependencies.
 
-To preview it, run `npx expo start --web` in one terminal and `python3 -m http.server 4173 --directory website` in another (or use any static file server), then visit `http://localhost:4173/`. On `localhost` or `127.0.0.1`, the site links to the Expo web server on port 8081. If Expo uses a different port, update the local URL in `website/site.js`. Without JavaScript, or on a public host before an app URL is configured, the site displays “Web app coming soon” instead of a broken link.
+To preview the site during development, run `npx expo start --web` and serve `website/` separately, for example with `python3 -m http.server 4173 --directory website`. On localhost the app links open the Expo server on port 8081. The published links target `/vastraa/app/`.
 
-For GitHub Pages, set the repository's Pages source to **GitHub Actions**. The workflow at `.github/workflows/website.yml` publishes only `website/` on pushes to `main` that change the website or workflow; it can also be run manually. It supports both a root domain and the repository's `/vastraa/` project path.
+For GitHub Pages, set the repository's Pages source to **GitHub Actions**. The workflow in `.github/workflows/website.yml` builds the Expo app and publishes it together with the site on pushes to `main` or by manual dispatch. The intended URLs are `https://bhonandh.github.io/vastraa/` and `https://bhonandh.github.io/vastraa/app/`. The deployment is specific to the `/vastraa/` repository path; update the base path and redirect scripts together if that changes. GitHub Pages serves the app's deep links through `404.html`, which redirects to the app and restores the route, query and fragment. The initial deep-link response is a 404 and requires JavaScript.
 
-The Expo app is a separate deployment: export with `npx expo export --platform web` and deploy the resulting `dist/` to a host that can serve the SQLite worker and WASM and set the two headers above on the app responses, including the HTML document. The current export uses root-relative asset URLs; deploy at an origin root unless Expo's base path is configured and tested. Configure a single-page-app fallback for direct navigation and refreshes on Expo Router routes. GitHub Pages cannot configure those response headers, so publishing the Expo export there is not sufficient. Use HTTPS, verify `crossOriginIsolated` and `SharedArrayBuffer` in the browser, and test the actual deployed app, navigation, persistence, uploads, and any cross-origin resources under those policies. Web SQLite support is experimental and browser/storage support and quotas vary. Data is local to the browser's origin and is not synced to the mobile app; clearing browser data can remove it. Web photo analysis and background removal are unavailable, although photos and details can be added manually.
+To build and test the production artifact locally:
 
-Once the app has been deployed and verified, set `APP_URL` in `website/site.js` to its absolute HTTPS URL and redeploy the website. Do not point it to GitHub Pages unless the app is independently served with the required headers.
+```sh
+VASTRAA_PAGES=1 npx expo export --platform web --output-dir dist/app
+node scripts/prepare-pages.cjs
+npx tsc --noEmit
+node --test tests/*.test.mjs modules/wardrobe-vision/matching.test.cjs
+node --test tests/web-app.e2e.mjs
+```
+
+The browser test needs Chrome or Chromium installed; set `CHROME_PATH` if it is not in a standard location. It serves the export under `/vastraa/` without cross-origin isolation headers and tests real browser workflows and storage. The production artifact and live Pages deployment should also be checked in the browsers and devices you intend to support.
+
+Web persistence uses the existing asynchronous Expo SQLite API, its WASM worker and the browser's Origin Private File System. Uploaded images are stored as data URLs in SQLite. A local Chrome test passed without COOP/COEP headers or `SharedArrayBuffer`, but Expo SQLite web is experimental: this does not establish compatibility for other browsers or synchronous SQLite operations. HTTPS (or localhost), OPFS support, available storage and browser permissions are required; a second open tab may encounter a database lock. Storage failures are reported in the app. Large photos consume quota, and clearing site data or browser eviction can remove the wardrobe and profile. Data remains local to that browser and is not synchronized or backed up across devices.
+
+Web supports manual entry with or without a photo and browser file selection. Camera availability depends on the browser and its permissions. Apple Vision, ML Kit photo analysis and background removal are native-only; the browser does not claim to analyze images. Outfit suggestions are rule-based and use the actual saved wardrobe, not a cloud AI service. There is no backend or cross-device account sync.
 
 The current app implements a local wardrobe, search, rule-based occasion outfits, favorites, wear and laundry tracking, insights, wishlist/store searches, profile and size guide. Photo analysis is native-only and can fail; the broader AI and exact product matching described in `requirements.md` are product goals, not web capabilities to promise. The existing React Native components and `src/theme/index.ts` are app-specific; the website mirrors their visual language instead of coupling its static deployment to the mobile runtime.
 

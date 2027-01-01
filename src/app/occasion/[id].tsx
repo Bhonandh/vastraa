@@ -140,7 +140,9 @@ function OutfitSuggestions({ occasion }: { occasion: OccasionId }) {
             <View key={page} style={{ width: pageWidth }}>
               <View accessibilityRole="image" accessibilityLabel={`Outfit: ${look.map((item) => item.name).join(', ')}`}
                 style={[styles.flatLay, { backgroundColor: theme.flatLay, borderColor: theme.line }]}>
-                {look.map((item) => <Image key={item.id} source={{ uri: item.imageUri }} style={styles.photo} resizeMode="contain" />)}
+                {look.map((item) => item.imageUri
+                  ? <Image key={item.id} source={{ uri: item.imageUri }} style={styles.photo} resizeMode="contain" />
+                  : <View key={item.id} style={[styles.photo, styles.noPhoto]}><Text style={{ color: theme.mute }}>{item.name} · No photo</Text></View>)}
               </View>
               <Text style={[styles.lookTitle, { color: theme.ink }]}>Look {page + 1} of {generated.length}</Text>
               {look.map((item) => (
@@ -192,6 +194,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: 'Jost_400Regular', fontSize: 14, marginTop: 10 },
   flatLay: { flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1, borderRadius: 4, marginTop: 14, padding: 8, minHeight: 230 },
   photo: { width: '50%', height: 135 },
+  noPhoto: { alignItems: 'center', justifyContent: 'center', padding: 8 },
   lookTitle: { fontFamily: 'Jost_600SemiBold', fontSize: 15, marginTop: 8 },
   itemRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 8 },
   itemName: { flex: 1, fontFamily: 'Jost_400Regular', fontSize: 14 },

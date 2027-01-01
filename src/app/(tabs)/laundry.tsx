@@ -30,7 +30,9 @@ export default function LaundryScreen() {
       {laundry.map((item) => (
         <Animated.View key={item.id} exiting={reducedMotion === false ? FadeOutUp.duration(280) : undefined}
           style={[styles.item, { borderColor: theme.line, backgroundColor: theme.card }]}>
-          <Image source={{ uri: item.imageUri }} style={[styles.image, { backgroundColor: theme.flatLay }]} resizeMode="contain" />
+          {item.imageUri
+            ? <Image source={{ uri: item.imageUri }} style={[styles.image, { backgroundColor: theme.flatLay }]} resizeMode="contain" />
+            : <View style={[styles.image, styles.noPhoto, { backgroundColor: theme.flatLay }]}><Text style={{ color: theme.mute }}>No photo</Text></View>}
           <View style={styles.info}>
             <Text style={[styles.name, { color: theme.ink }]}>{item.name}</Text>
             <Text style={[styles.body, { color: theme.mute }]}>{item.category} · In laundry</Text>
@@ -47,6 +49,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: 'Jost_400Regular', fontSize: 13, marginTop: 6 },
   item: { flexDirection: 'row', borderWidth: 1, borderRadius: 4, padding: 10, gap: 12, marginTop: 12 },
   image: { width: 96, height: 110, borderRadius: 3 },
+  noPhoto: { alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1 },
   name: { fontFamily: 'Jost_600SemiBold', fontSize: 15 },
   action: { alignSelf: 'flex-start', marginTop: 8 },

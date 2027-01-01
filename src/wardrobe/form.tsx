@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { analyzeClothingAsync } from '../../modules/wardrobe-vision';
 
 import { ClothingPhoto } from '@/components/clothing-photo';
@@ -123,7 +123,7 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
         if (request.current !== token) return;
         setDraftSaved(true);
       }
-      void analyze(uri, token);
+      if (Platform.OS !== 'web') void analyze(uri, token);
     } catch (e) {
       console.error('Unable to save selected photo:', e);
       setError(e instanceof Error ? e.message : 'Unable to save this photo.');
@@ -133,7 +133,11 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
   async function save() {
     if (saving) return;
     const current = itemRef.current;
-    if (!current.imageUri) { setError('Choose a photo first.'); return; }
+    if (!current.imageUri && Platform.OS !== 'web') { setError('Choose a photo first.'); return; }
+    if (!current.imageUri && (!current.name.trim() || !current.category.trim())) {
+      setError('Enter a name and category when adding clothing without a photo.');
+      return;
+    }
     request.current += 1;
     setAnalyzing(false);
     setSaving(true);
@@ -158,7 +162,9 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
 
   const original = item.originalImageUri ?? item.imageUri;
   return <View style={styles.form}>
-    <Text style={[styles.body, { color: theme.mute }]}>Choose a flat-lay photo. Analysis stays on your device; you can edit every suggestion.</Text>
+    <Text style={[styles.body, { color: theme.mute }]}>{Platform.OS === 'web'
+      ? 'Add details manually, with or without a photo. Photo analysis is not available on the web.'
+      : 'Choose a flat-lay photo. Analysis stays on your device; you can edit every suggestion.'}</Text>
     <View style={styles.row}><SettingsButton label="Take photo" onPress={() => void pick('camera')} /><SettingsButton label="Choose from gallery" onPress={() => void pick('gallery')} /></View>
     {draftSaved && <Text accessibilityLiveRegion="polite" style={[styles.body, { color: theme.ink }]}>Photo saved on this device. You can finish its details later.</Text>}
     {original ? <>
@@ -174,10 +180,12 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
           <SettingsButton label="Use this" onPress={() => setItem((old) => ({ ...old, imageUri: old.cutoutImageUri ?? old.imageUri }))} />
         </View>}
       </View>
-      <View style={styles.row}><SettingsButton label={analyzing ? 'Analyzing…' : 'Try again'} onPress={() => {
+      {Platform.OS !== 'web' && <View style={styles.row}><SettingsButton label={analyzing ? 'Analyzing…' : 'Try again'} onPress={() => {
         if (!analyzing && !saving) void analyze(original, ++request.current);
-      }} /></View>
+      }} /></View>}
       {!!notice && <Text accessibilityLiveRegion="polite" style={[styles.body, { color: theme.mute }]}>{notice}</Text>}
+    </> : null}
+    {(original || Platform.OS === 'web') && <>
       {mainFields.map(({ key, label, placeholder }) => <SettingsInput key={key} label={label} value={item[key]} placeholder={placeholder}
         onChangeText={(text) => { touched.current.add(key); setItem((old) => ({ ...old, [key]: text })); }} />)}
       <SettingsButton label={showMore ? 'Hide extra details' : 'Edit extra details'} onPress={() => setShowMore((value) => !value)} />
@@ -187,7 +195,7 @@ export function ClothingForm({ initial, wishlistName, onSaved }: { initial?: Clo
         <Text style={[styles.label, { color: theme.mute }]}>Availability</Text>
         <SettingsChips single options={['closet', 'laundry', 'archived'] as const} selected={[item.status]} onSelect={(status) => setItem((old) => ({ ...old, status }))} />
       </>}
-    </> : null}
+    </>}
     {!!error && <Text accessibilityRole="alert" style={[styles.body, { color: theme.accent }]}>{error}</Text>}
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }} disabled={saving} onPress={() => void save()} style={[styles.save, { backgroundColor: theme.accent, opacity: saving ? 0.6 : 1 }]}>
       <Text style={[styles.saveText, { color: theme.onAccent }]}>{saving ? 'Saving…' : initial ? 'Save changes' : 'Add to closet'}</Text>

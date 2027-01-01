@@ -5,39 +5,22 @@ import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../website/site.js', import.meta.url), 'utf8');
 
-function renderLink(hostname, configuredUrl = '') {
-  const links = [{ hidden: true }, { hidden: true }];
-  const statuses = [{ hidden: false }, { hidden: false }];
-  const errors = [];
-  runInNewContext(source.replace("const APP_URL = '';", `const APP_URL = ${JSON.stringify(configuredUrl)};`), {
+function renderLink(hostname, baseURI) {
+  const links = [{}, {}];
+  runInNewContext(source, {
     URL,
     location: { hostname },
-    document: { querySelectorAll: (selector) => selector === '[data-app-link]' ? links : statuses },
-    console: { error: (...args) => errors.push(args) },
+    document: { baseURI, querySelectorAll: () => links },
   });
-  return { links, statuses, errors };
+  return links;
 }
 
 test('local preview opens the existing Expo server', () => {
-  const { links, statuses } = renderLink('localhost');
+  const links = renderLink('localhost', 'http://localhost:3000/');
   assert.equal(links[0].href, 'http://localhost:8081/');
-  assert.ok(links.every((link) => !link.hidden));
-  assert.ok(statuses.every((status) => status.hidden));
 });
 
-test('public site shows unavailable status until an app URL is configured', () => {
-  const { links, statuses } = renderLink('bhonandh.github.io');
-  assert.ok(links.every((link) => link.hidden));
-  assert.ok(statuses.every((status) => !status.hidden));
-});
-
-test('public app link accepts HTTPS and rejects invalid destinations', () => {
-  const configured = renderLink('bhonandh.github.io', 'https://app.example.com/');
-  assert.equal(configured.links[0].href, 'https://app.example.com/');
-  assert.ok(configured.statuses.every((status) => status.hidden));
-  for (const url of ['http://app.example.com/', '/app']) {
-    const invalid = renderLink('bhonandh.github.io', url);
-    assert.ok(invalid.links.every((link) => link.hidden));
-    assert.equal(invalid.errors.length, 1);
-  }
+test('deployed landing page links to the real app beneath its base path', () => {
+  const links = renderLink('bhonandh.github.io', 'https://bhonandh.github.io/vastraa/');
+  assert.ok(links.every((link) => link.href === 'https://bhonandh.github.io/vastraa/app/'));
 });

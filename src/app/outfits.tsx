@@ -23,7 +23,10 @@ export default function SavedOutfitsScreen() {
           <View style={styles.photos}>
             {outfit.itemIds.map((id) => {
               const item = items.find((candidate) => candidate.id === id);
-              return item ? <Image key={id} source={{ uri: item.imageUri }} resizeMode="contain" style={[styles.image, { backgroundColor: theme.flatLay }]} /> : null;
+              if (!item) return null;
+              return item.imageUri
+                ? <Image key={id} source={{ uri: item.imageUri }} resizeMode="contain" style={[styles.image, { backgroundColor: theme.flatLay }]} />
+                : <View key={id} style={[styles.image, styles.noPhoto, { backgroundColor: theme.flatLay }]}><Text style={{ color: theme.mute }}>No photo</Text></View>;
             })}
           </View>
           <Text style={[styles.text, { color: theme.mute }]}>{names(outfit.itemIds)}</Text>
@@ -46,5 +49,6 @@ const styles = StyleSheet.create({
   box: { borderWidth: 1, borderRadius: 4, padding: 10, marginBottom: 10 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 },
   image: { width: 70, height: 70 },
+  noPhoto: { alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: 'Jost_400Regular', fontSize: 14 },
 });

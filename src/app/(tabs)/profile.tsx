@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { SettingsButton, SettingsChips, SettingsHeading, SettingsInput, SettingsTitle } from '@/components/settings';
@@ -37,7 +37,9 @@ export default function ProfileScreen() {
         <SettingsButton label="Fashion tips" onPress={() => router.push('/tips')} />
         <SettingsButton label="Replay opening" onPress={replayOpening} />
       </View>
-      <Text style={[styles.caption, { color: theme.mute }]}>Saved only on this device. Account and privacy settings come with sign-in.</Text>
+      <Text style={[styles.caption, { color: theme.mute }]}>{Platform.OS === 'web'
+        ? 'Saved only in this browser. Data is not synced across devices and can be removed if browser storage is cleared.'
+        : 'Saved only on this device. Account and privacy settings come with sign-in.'}</Text>
     </Screen>
   );
 }

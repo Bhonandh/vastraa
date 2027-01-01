@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Page not found | Vastraa</title>
+    <script>
+      (function () {
+        var path = location.pathname;
+        if (path === '/vastraa/app' || path.indexOf('/vastraa/app/') === 0) {
+          var destination = '/vastraa/app/?__vastraa_route=' +
+            encodeURIComponent(path + location.search + location.hash);
+          location.replace(destination);
+        }
+      }());
+    </script>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p><a href="/vastraa/">Return to Vastraa</a></p>
+  </body>
+</html>

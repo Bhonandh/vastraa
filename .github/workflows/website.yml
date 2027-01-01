@@ -1,11 +1,8 @@
-name: Deploy marketing website
+name: Deploy website and app
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'website/**'
-      - '.github/workflows/website.yml'
   workflow_dispatch:
 
 permissions:
@@ -25,9 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --test tests/*.test.mjs modules/wardrobe-vision/matching.test.cjs
+      - run: npx expo export --platform web --output-dir dist/app
+        env:
+          VASTRAA_PAGES: '1'
+      - run: node scripts/prepare-pages.cjs
+      - run: node --test tests/web-app.e2e.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: website
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

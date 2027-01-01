@@ -59,7 +59,9 @@ export default function HomeScreen() {
                 <Link href={{ pathname: '/clothing/[id]', params: { id: item.id } }} asChild>
                   <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${item.status}`}
                     style={StyleSheet.flatten([styles.result, { backgroundColor: theme.card, borderColor: theme.line }])}>
-                    <Image source={{ uri: item.imageUri }} style={[styles.resultImage, { backgroundColor: theme.flatLay }]} resizeMode="contain" />
+                    {item.imageUri
+                      ? <Image source={{ uri: item.imageUri }} style={[styles.resultImage, { backgroundColor: theme.flatLay }]} resizeMode="contain" />
+                      : <View style={[styles.resultImage, styles.noPhoto, { backgroundColor: theme.flatLay }]}><Text style={{ color: theme.mute }}>No photo</Text></View>}
                     <Text style={[styles.resultName, { color: theme.ink }]}>{item.name}</Text>
                     <Text style={[styles.resultDetail, { color: theme.mute }]}>{item.category}{item.status === 'laundry' ? ' · In laundry' : ''}</Text>
                   </Pressable>
@@ -90,6 +92,7 @@ const styles = StyleSheet.create({
   column: { width: '50%', paddingHorizontal: 6 },
   result: { borderWidth: 1, borderRadius: 4, overflow: 'hidden' },
   resultImage: { width: '100%', aspectRatio: 1 },
+  noPhoto: { alignItems: 'center', justifyContent: 'center' },
   resultName: { fontFamily: 'Jost_600SemiBold', fontSize: 14, marginHorizontal: 10, marginTop: 6 },
   resultDetail: { fontFamily: 'Jost_400Regular', fontSize: 12, marginHorizontal: 10, marginBottom: 8 },
 });

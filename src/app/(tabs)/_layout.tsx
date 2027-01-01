@@ -19,7 +19,7 @@ export default function TabLayout() {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={({ state, descriptors, emitter, navigateToTab }) => (
+    <Tabs backBehavior={Platform.OS === 'web' ? 'fullHistory' : undefined} screenOptions={{ headerShown: false }} tabBar={({ state, descriptors, emitter, navigateToTab }) => (
       <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         <View style={[styles.shell, { borderColor: theme.line, shadowColor: theme.ink }]}>
           {Platform.OS === 'ios' && isGlassEffectAPIAvailable()

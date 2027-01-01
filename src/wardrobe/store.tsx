@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 
 import { migrateWardrobe } from './migrations';
 import { mergeDraft } from './merge-draft';
@@ -20,6 +21,7 @@ type WardrobeContextValue = WardrobeState & {
   loading: boolean; error: string | null;
   retry: () => void;
   saveItem: (item: ClothingItem, baseline?: ClothingItem) => Promise<void>;
+  deleteItem: (id: string) => Promise<void>;
   setStatus: (id: string, status: ClothingItem['status']) => Promise<void>;
   saveOutfit: (outfit: Outfit) => Promise<void>;
   wearOutfit: (outfit: Outfit, laundryItemIds: string[]) => Promise<void>;
@@ -96,12 +98,18 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       if (!saved) throw new Error('This draft no longer exists in My Wardrobe.');
       item = mergeDraft(item, baseline, { ...saved, needsReview: !!saved.needsReview });
     }
-    if (!item.id || !item.imageUri || !item.name.trim() || !item.category.trim()) throw new Error('Photo, name and category are required.');
+    if (!item.id || !item.name.trim() || !item.category.trim() || (Platform.OS !== 'web' && !item.imageUri)) {
+      throw new Error(Platform.OS === 'web' ? 'Name and category are required.' : 'Photo, name and category are required.');
+    }
     const old = await db.getFirstAsync<Pick<ClothingItem, 'status' | 'laundryAt'>>('SELECT status, laundryAt FROM clothing WHERE id = ?', item.id);
     const laundryAt = item.status === 'laundry' ? (old?.status === 'laundry' ? old.laundryAt : new Date().toISOString()) : null;
     await db.runAsync(`INSERT INTO clothing (id,imageUri,name,brand,category,subcategory,primaryColor,secondaryColor,pattern,size,fit,purchaseDate,purchasePrice,status,style,compatibility,laundryAt,originalImageUri,cutoutImageUri,needsReview)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET imageUri=excluded.imageUri,name=excluded.name,brand=excluded.brand,category=excluded.category,subcategory=excluded.subcategory,primaryColor=excluded.primaryColor,secondaryColor=excluded.secondaryColor,pattern=excluded.pattern,size=excluded.size,fit=excluded.fit,purchaseDate=excluded.purchaseDate,purchasePrice=excluded.purchasePrice,status=excluded.status,style=excluded.style,compatibility=excluded.compatibility,laundryAt=excluded.laundryAt,originalImageUri=excluded.originalImageUri,cutoutImageUri=excluded.cutoutImageUri,needsReview=excluded.needsReview`,
       item.id, item.imageUri, item.name, item.brand, item.category, item.subcategory, item.primaryColor, item.secondaryColor, item.pattern, item.size, item.fit, item.purchaseDate, item.purchasePrice, item.status, item.style, item.compatibility, laundryAt, item.originalImageUri ?? item.imageUri, item.cutoutImageUri, item.needsReview ? 1 : 0);
+  }), [write]);
+  const deleteItem = useCallback((id: string) => write(async (db) => {
+    const result = await db.runAsync('DELETE FROM clothing WHERE id = ?', id);
+    if (!result.changes) throw new Error('This item no longer exists.');
   }), [write]);
   const setStatus = useCallback((id: string, status: ClothingItem['status']) => write(async (db) => {
     const result = await db.runAsync(`UPDATE clothing SET laundryAt = CASE WHEN ? = 'laundry' THEN CASE WHEN status = 'laundry' THEN laundryAt ELSE ? END ELSE NULL END, status = ? WHERE id = ?`, status, new Date().toISOString(), status, id);
@@ -127,7 +135,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
     await db.runAsync('INSERT INTO wishlist (id,name,purchased) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,purchased=excluded.purchased', item.id, item.name, item.purchased ? 1 : 0);
   }), [write]);
 
-  return <Context.Provider value={{ ...state, loading, error, retry, saveItem, setStatus, saveOutfit, wearOutfit, saveWishlist }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, loading, error, retry, saveItem, deleteItem, setStatus, saveOutfit, wearOutfit, saveWishlist }}>{children}</Context.Provider>;
 }
 
 export function useWardrobe(): WardrobeContextValue {
