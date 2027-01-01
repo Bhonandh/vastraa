@@ -9,6 +9,7 @@ import androidx.exifinterface.media.ExifInterface
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
@@ -29,7 +30,7 @@ class WardrobeVisionModule : Module() {
       try {
         analyze(uri)
       } catch (t: Throwable) {
-        result(null, null, emptyList(), emptyList(), listOf("Analysis crashed: ${t.javaClass.simpleName}: ${t.message}"))
+        result(null, null, emptyList(), emptyList(), listOf("Analysis crashed: $t AT " + t.stackTrace.take(8).joinToString(" < ") { "${it.className}.${it.methodName}:${it.lineNumber}" }))
       }
     }
   }
@@ -72,6 +73,7 @@ class WardrobeVisionModule : Module() {
     } catch (_: Exception) {
       return result(null, null, labels, text, listOf("Unable to read the local image; use an accessible file:// or content:// URI."))
     }
+    try { MlKit.initialize(context) } catch (_: Exception) { /* already started */ }
     val image = InputImage.fromBitmap(bitmap, 0)
 
     try {
